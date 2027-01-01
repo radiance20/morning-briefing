@@ -17,7 +17,7 @@ button.cp{background:#fee500;color:#111;border:none;border-radius:999px;padding:
 .sec{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin-top:14px}
 .sec h2{margin:0 0 12px;font-size:16px;color:#1e3a8a}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tab{border:1px solid #cbd5e1;background:#fff;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+.tab{border:1px solid #cbd5e1;background:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;color:#1e293b}
 .tab.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid #e5e7eb;padding:10px 8px;text-align:left;vertical-align:top;line-height:1.5}
@@ -29,9 +29,14 @@ th{background:#f8fafc;color:#334155;font-weight:700;white-space:nowrap}
 .top{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
 .meta{font-size:13px;color:#4b5563;margin-top:4px;line-height:1.45}
 .link{display:inline-block;margin-top:6px;font-size:12px;color:#1d4ed8;font-weight:700;text-decoration:none}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
+.dong-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.dbox{border:1px solid #e2e8f0;border-radius:10px;padding:8px;background:#f8fafc;text-align:center}
+.dbox b{display:block;font-size:13px;margin-bottom:6px;color:#0f172a}
+.dbtn{display:inline-block;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;margin:0 2px;cursor:pointer}
+.dbtn.bl{background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46}
+.dbtn.cf{background:#eff6ff;border:1px solid #93c5fd;color:#1e40af}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .qbtn{display:inline-block;padding:8px 12px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e293b;font-size:12px;font-weight:700;text-decoration:none}
-.qbtn.nv{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
 .note{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;margin-top:14px}
 </style>
 </head>
@@ -41,7 +46,7 @@ th{background:#f8fafc;color:#334155;font-weight:700;white-space:nowrap}
     <div class="ht">
       <div>
         <h1>강남·양재 모닝 브리핑</h1>
-        <div class="sub">기준일: 2027-01-01 · 출처별 상태 · 매물 · 블로그/카페 검색</div>
+        <div class="sub">기준일: 2027-01-01 · 강남구 14개 법정동 + 양재동 전체</div>
       </div>
       <button class="cp" onclick="copyBriefing()">카톡 브리핑 복사</button>
     </div>
@@ -96,14 +101,17 @@ th{background:#f8fafc;color:#334155;font-weight:700;white-space:nowrap}
   </div>
 
   <div class="sec">
-    <h2>3. 블로그·카페 최신순 검색 & 공개 출처 바로가기</h2>
-    <p style="font-size:12px;color:#4b5563;margin:0 0 10px">버튼을 누르면 새 창에서 최신순 검색 결과나 해당 지역 공개 매물 지도가 바로 열립니다.</p>
-    <div class="btns" style="margin-bottom:10px">
-      <a class="qbtn nv" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?where=blog&sort=date&query=%EC%96%91%EC%9E%AC%EB%8F%99+%EC%9B%90%EB%A3%B8+%EA%B8%89%EB%A7%A4">블로그 · 양재동 원룸 급매</a>
-      <a class="qbtn nv" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?where=article&sort=date&query=%EC%96%91%EC%9E%AC%EB%8F%99+%ED%88%AC%EB%A3%B8+%EC%A0%84%EC%84%B8">카페 · 양재동 투룸 전세</a>
-      <a class="qbtn nv" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?where=blog&sort=date&query=%EB%8C%80%EC%B9%98%EB%8F%99+%EC%9D%80%EB%A7%88+%EA%B8%89%EB%A7%A4">블로그 · 대치동 은마 급매</a>
-      <a class="qbtn nv" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?where=article&sort=date&query=%EB%8C%80%EC%B9%98%EB%8F%99+%ED%98%84%EB%8C%80%EC%8D%AC%EC%95%A4%EB%B9%8C%ED%85%8C%ED%97%A4%EB%9E%80">카페 · 현대썬앤빌테헤란</a>
+    <h2>3. 강남구 14개 전체 동 + 양재동 블로그·카페 최신순 검색</h2>
+    <p style="font-size:12px;color:#4b5563;margin:0 0 8px">아래 키워드를 선택한 뒤 원하는 동네의 <b>블로그</b> 또는 <b>카페</b> 버튼을 누르면 최신순 검색이 열립니다.</p>
+    <div class="tabs" id="kwTabs">
+      <button class="tab on" onclick="setKw('급매',this)">급매</button>
+      <button class="tab" onclick="setKw('전세',this)">전세</button>
+      <button class="tab" onclick="setKw('월세',this)">월세</button>
+      <button class="tab" onclick="setKw('원룸',this)">원룸</button>
+      <button class="tab" onclick="setKw('투룸',this)">투룸</button>
+      <button class="tab" onclick="setKw('매매',this)">매매</button>
     </div>
+    <div class="dong-grid" id="dongGrid"></div>
     <div class="btns">
       <a class="qbtn" target="_blank" rel="noopener" href="https://ziptoss.com/map/%EC%84%9C%EC%B4%88%EA%B5%AC%20%EC%96%91%EC%9E%AC%EB%8F%99">집토스 양재동</a>
       <a class="qbtn" target="_blank" rel="noopener" href="https://kbland.kr/se/onetwo/1165010200">KB부동산 양재동</a>
@@ -113,11 +121,18 @@ th{background:#f8fafc;color:#334155;font-weight:700;white-space:nowrap}
   </div>
 
   <div class="note">
-    <strong>참고:</strong> 직방·다방·네이버 매물은 외부 자동 수집이 차단되어 있어 위 시세 기준(양재동 원룸 월세 ~90만/전세 ~2.1억, 투룸 전세 2.5억~3.1억)과 블로그·카페 최신글을 함께 확인하시는 방식이 가장 정확합니다.
+    <strong>참고:</strong> 직방·다방·네이버 매물은 외부 자동 수집이 차단되어 있어 위 시세 기준(양재동 원룸 월세 ~90만/전세 ~2.1억, 투룸 전세 2.5억~3.1억)과 동네별 블로그·카페 최신글을 함께 확인하시는 방식이 가장 정확합니다.
   </div>
 </main>
 
 <script>
+const DONGS = [
+  '개포동','논현동','대치동','도곡동','삼성동','세곡동','수서동',
+  '신사동','압구정동','역삼동','율현동','일원동','자곡동','청담동',
+  '양재동'
+];
+let curKw = '급매';
+
 const DATA = [
   { area:'yangjae', cls:'', tag:'집토스 · 상세확인', title:'양재동 투룸 (양재시민의숲역 382m)', price:'전세 3억 1,000만', desc:'36.36㎡ · 3층 · 관리비 4만 · 방2/욕실1 · 입주일·대출·보증보험 확인', url:'https://ziptoss.com/room/20152ba139c5' },
   { area:'yangjae', cls:'', tag:'집토스 · 상세확인', title:'양재동 원룸 오픈형 (양재역 149m)', price:'전세 2억', desc:'23.14㎡ · 3층 · 관리비 5만(인터넷 포함) · 공실·대출 여부 확인', url:'https://ziptoss.com/room/22e724607057' },
@@ -139,8 +154,27 @@ function render(area){
   `).join('');
 }
 
+function renderDongs(){
+  document.getElementById('dongGrid').innerHTML = DONGS.map(d=>{
+    const q = encodeURIComponent(d + ' ' + curKw);
+    return `
+      <div class="dbox">
+        <b>${d}</b>
+        <a class="dbtn bl" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?where=blog&sort=date&query=${q}">블로그</a>
+        <a class="dbtn cf" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?where=article&sort=date&query=${q}">카페</a>
+      </div>`;
+  }).join('');
+}
+
+function setKw(kw, el){
+  curKw = kw;
+  document.querySelectorAll('#kwTabs .tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderDongs();
+}
+
 function filterArea(area, el){
-  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  el.parentElement.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
   el.classList.add('on');
   render(area);
 }
@@ -153,6 +187,7 @@ function copyBriefing(){
     '3. KB·당근: 공간4차 전세 1.9억 / 양재동 원룸 월세 1,000/60',
     '4. 확인 매물: 양재동 투룸 전세 3억1,000 / 원룸 전세 2억 / 월세 3,000/115',
     '5. 대치동 기준: 은마 30.2억 / 현대썬앤빌테헤란 7.7억',
+    '6. 강남구 14개 법정동 + 양재동 블로그·카페 최신순 검색 포함',
     '링크: https://radiance20.github.io/morning-briefing/'
   ].join('\n');
   if(navigator.clipboard) navigator.clipboard.writeText(txt);
@@ -160,6 +195,7 @@ function copyBriefing(){
 }
 
 render('all');
+renderDongs();
 </script>
 </body>
 </html>
