@@ -2,22 +2,54 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1e3a8a" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>강남·양재 아침 브리핑</title>
   <style>
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:sans-serif; background:#f4f6f9; color:#111827; padding-bottom:56px; }
-    header { background:#1e3a8a; color:#fff; padding:14px 12px 16px; position:sticky; top:0; z-index:20; }
-    .wrap { max-width:920px; margin:0 auto; padding:0 12px; }
-    .h-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-    .h-btns { display:flex; gap:6px; flex-wrap:wrap; }
-    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
-    .stat { background:rgba(255,255,255,0.14); border-radius:10px; padding:8px; text-align:center; }
-    .stat div { font-size:18px; font-weight:800; }
-    .src-bar { background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; font-size:12px; border-radius:10px; padding:8px 10px; margin:12px 0 6px; line-height:1.45; }
-    .tabs, .filters, .toolbar { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; align-items:center; }
-    button { border:1px solid #cbd5e1; background:#fff; padding:7px 12px; border-radius:999px; cursor:pointer; font-weight:600; font-size:13px; color:#111827; }
-    button.active {
+    body{margin:0;font-family:sans-serif;background:#f4f6f9;color:#111827}
+    header{background:#1e3a8a;color:#fff;padding:14px}
+    .wrap{max-width:920px;margin:0 auto;padding:12px}
+    .bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+    button{border:1px solid #cbd5e1;background:#fff;padding:7px 12px;border-radius:999px;cursor:pointer;font-weight:600}
+    button.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+    .card{background:#fff;border:1px solid #e5e7eb;border-left:4px solid #1d4ed8;border-radius:12px;padding:14px;margin-bottom:10px}
+    .top{display:flex;justify-content:space-between;font-weight:800}
+    .meta{font-size:13px;color:#4b5563;margin-top:4px}
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><h1 style="margin:0;font-size:18px">강남·양재 아침 브리핑 (복구모드)</h1></div></header>
+  <main class="wrap">
+    <div class="bar">
+      <button class="active" onclick="setArea('yangjae',this)">서초구 양재동</button>
+      <button onclick="setArea('gangnam',this)">강남구 법정동별</button>
+    </div>
+    <div class="bar">
+      <button class="active" onclick="setTrade('전체',this)">전체</button>
+      <button onclick="setTrade('매매',this)">매매</button>
+      <button onclick="setTrade('전세',this)">전세</button>
+      <button onclick="setTrade('월세',this)">월세</button>
+    </div>
+    <div id="list"></div>
+  </main>
+  <script>
+    var ITEMS=[
+      {area:'yangjae',trade:'전세',dong:'양재동',name:'투룸 (시민의숲역 382m)',price:'3억 1,000만',src:'상세확인(집토스)'},
+      {area:'yangjae',trade:'전세',dong:'양재동',name:'원룸 오픈형 (양재역 149m)',price:'2억',src:'상세확인(집토스)'},
+      {area:'yangjae',trade:'월세',dong:'양재동',name:'원룸 오픈형 (시민의숲역 762m)',price:'3,000 / 115만',src:'상세확인(집토스)'},
+      {area:'gangnam',trade:'매매',dong:'대치동',name:'은마아파트 실거래 기준',price:'30억 2,000만',src:'실거래비교(국토부·집품)'},
+      {area:'gangnam',trade:'매매',dong:'대치동',name:'현대썬앤빌테헤란 실거래 기준',price:'7억 7,000만',src:'실거래비교(국토부·집품)'}
+    ];
+    var S={area:'yangjae',trade:'전체'};
+    function setArea(a,el){S.area=a;act(el);render();}
+    function setTrade(t,el){S.trade=t;act(el);render();}
+    function act(el){var c=el.parentElement.children;for(var i=0;i<c.length;i++)c[i].classList.remove('active');el.classList.add('active');}
+    function render(){
+      var rows=ITEMS.filter(function(x){return x.area===S.area&&(S.trade==='전체'||x.trade===S.trade);});
+      document.getElementById('list').innerHTML=rows.map(function(x){
+        return '<div class="card"><div class="top"><span>['+x.trade+'] '+x.dong+' · '+x.name+'</span><span>'+x.price+'</span></div><div class="meta">'+x.src+'</div></div>';
+      }).join('')||'<div class="card">조건에 맞는 매물이 없습니다.</div>';
+    }
+    render();
+  </script>
+</body>
+</html>
