@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>강남·양재 아침 브리핑 (매매·전세·월세)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --warn: #d97706;
+      --warn-light: #fffbeb;
+      --ok: #059669;
+      --ok-light: #ecfdf5;
+      --purple: #7c3aed;
+      --purple-light: #f5f3ff;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 12px; }
+
+    /* PIN Lock Overlay */
+    #pinOverlay {
+      position: fixed; inset: 0; background: #0f172a; z-index: 9999;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    #pinOverlay.active { display: flex; }
+    .pin-box {
+      background: #fff; border-radius: 18px; padding: 28px 22px; width: 100%; max-width: 340px;
+      text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .pin-box h2 { margin: 0 0 6px; font-size: 19px; }
+    .pin-box p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    .pin-input {
+      width: 100%; padding: 12px; font-size: 20px; text-align: center; letter-spacing: 8px;
+      border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 10px;
+    }
+    .pin-err { color: var(--danger); font-size: 12px; min-height: 18px; margin-bottom: 8px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff; padding: 16px 0 14px; position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .subtitle { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .hbtn {
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12);
+      color: #fff; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .hbtn:active { opacity: 0.8; }
+    .hbtn.kakao { background: #fee500; color: #191919; border-color: #fee500; }
+
+    /* Stats */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 10px; padding: 8px 6px; text-align: center;
+    }
+    .stat-num { font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .stat-label { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+
+    /* Main Tabs */
+    .tabs {
+      display: flex; gap: 6px; margin: 12px 0 10px; background: var(--surface);
+      padding: 5px; border-radius: 12px; box-shadow: var(--shadow); overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1; min-width: 100px; border: none; background: transparent; padding: 9px 8px;
+      border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    /* Filter Panel */
+    .filter-card {
+      background: var(--surface); border-radius: var(--radius); padding: 12px;
+      box-shadow: var(--shadow); margin-bottom: 14px; border: 1px solid var(--border);
+    }
+    .filter-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .filter-title { font-size: 13px; font-weight: 800; color: var(--text); }
+    .reset-link {
+      background: none; border: none; color: var(--primary); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .search-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .search-row input {
+      flex: 1; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+    }
+    .voice-btn {
+      border: 1px solid var(--border); background: #f8fafc; border-radius: 10px;
+      padding: 0 12px; font-size: 14px; cursor: pointer; white-space: nowrap; font-weight: 600;
+    }
+    .voice-btn.listening { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
+
+    .filter-group { margin-bottom: 9px; }
+    .filter-group:last-child { margin-bottom: 0; }
+    .filter-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; display: block; }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--border); background: #f9fafb; color: #374151;
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .chip.trade-sale.active { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .chip.trade-jeonse.active { background: #ecfdf5; border-color: #059669; color: #047857; }
+    .chip.trade-wolse.active { background: #f5f3ff; border-color: #7c3aed; color: #6d28d9; }
+
+    .budget-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .budget-row input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
+    .budget-val { font-size: 12px; font-weight: 800; color: var(--primary); min-width: 90px; text-align: right; }
+
+    /* Sections */
+    .section-block { margin-bottom: 18px; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px 2px;
+    }
+    .section-head h2 { margin: 0; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .sec-count {
+      font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: #e2e8f0; color: #334155;
+    }
+    .empty-box {
+      background: var(--surface); border: 1.5px dashed #cbd5e1; border-radius: 12px;
+      padding: 20px 14px; text-align: center; color: var(--muted); font-size: 13px;
+    }
+
+    /* Cards */
+    .card-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .card {
+      background: var(--surface); border-radius: var(--radius); padding: 13px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); position: relative;
+    }
+    .card.priority { border-left: 4px solid var(--danger); }
+    .card.value { border-left: 4px solid var(--primary); }
+    .card.fast { border-left: 4px solid var(--ok); }
+    .card.check { border-left: 4px solid var(--warn); }
+
+    .badge-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; align-items: center; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    }
+    .b-sale { background: #dbeafe; color: #1e40af; }
+    .b-jeonse { background: #d1fae5; color: #065f46; }
+    .b-wolse { background: #ede9fe; color: #5b21b6; }
+    .b-new { background: #fef3c7; color: #92400e; }
+    .b-down { background: #fee2e2; color: #991b1b; }
+    .b-move { background: #e0f2fe; color: #075985; }
+    .b-same { background: #f3f4f6; color: #4b5563; }
+    .b-unknown { background: #f3f4f6; color: #6b7280; }
+    .b-conflict { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .b-dup { background: #f1f5f9; color: #334155; }
+
+    .card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 15px; font-weight: 800; margin: 0; color: var(--text); }
+    .card-price { font-size: 16px; font-weight: 900; color: var(--primary); white-space: nowrap; text-align: right; }
+    .card-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .info-grid {
+      margin-top: 9px; background: #f8fafc; border-radius: 10px; padding: 9px 10px;
+      font-size: 12px; display: grid; gap: 5px; border: 1px solid #eef2f6;
+    }
+    .info-row { display: flex; gap: 6px; align-items: flex-start; }
+    .info-k { font-weight: 700; color: #475569; min-width: 68px; flex-shrink: 0; }
+    .info-v { color: #0f172a; }
+
+    .question-box {
+      margin-top: 8px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 9px;
+      padding: 8px 10px; font-size: 12px; color: #78350f;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .q-copy-btn {
+      border: 1px solid #f59e0b; background: #fff; color: #b45309; border-radius: 7px;
+      padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .card-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .cbtn {
+      flex: 1; min-width: 90px; padding: 8px 10px; border-radius: 9px; font-size: 12px;
+      font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+    }
+    .cbtn.call { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .cbtn.detail { background: var(--primary-light); color: var(--primary); border-color: #bfdbfe; }
+    .cbtn.del { flex: 0 0 auto; color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+
+    /* Form */
+    .form-card {
+      background: var(--surface); border-radius: var(--radius); padding: 14px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .form-card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 800; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px;
+    }
+    .field textarea { min-height: 60px; resize: vertical; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; padding: 11px 16px;
+      border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; width: 100%;
+    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sec {
+      flex: 1; min-width: 120px; padding: 9px 12px; border-radius: 9px; font-size: 12px;
+      font-weight: 700; border: 1px solid var(--border); background: #f8fafc; cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 200;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.active { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 680px; max-height: 86vh; overflow-y: auto;
+      border-radius: 18px 18px 0 0; padding: 18px 16px 26px;
+    }
+    @media (min-width: 640px) {
+      .modal-bg { align-items: center; }
+      .modal { border-radius: 16px; }
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .close-btn { border: none; background: #f1f5f9; border-radius: 8px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
+    .source-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; margin-bottom: 7px; font-size: 12px;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; z-index: 999; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    .note-text { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  </style>
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="강남양재브리핑" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+</head>
+<body>
+
+  <!-- PIN Lock Overlay -->
+  <div id="pinOverlay">
+    <div class="pin-box">
+      <h2>🔒 강남·양재 브리핑 잠금</h2>
+      <p>설정한 4자리 PIN 번호를 입력하세요.</p>
+      <input id="pinCheckInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+      <div id="pinErr" class="pin-err"></div>
+      <button class="btn-primary" onclick="verifyPin()">열기</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="title-wrap">
+          <h1>강남·양재 아침 브리핑</h1>
+          <div class="subtitle" id="todayLabel">2027.01.01 (금) · 매매·전세·월세 통합</div>
+        </div>
+        <div class="header-actions">
+          <button class="hbtn kakao" onclick="copyKakaoBriefing()">카톡 브리핑 복사</button>
+          <button class="hbtn" onclick="openPinModal()">잠금 설정</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="stTotal">0</div><div class="stat-label">전체 후보</div></div>
+        <div class="stat-card"><div class="stat-num" id="stNew">0</div><div class="stat-label">신규</div></div>
+        <div class="stat-card"><div class="stat-num" id="stDown">0</div><div class="stat-label">가격 인하</div></div>
+        <div class="stat-card"><div class="stat-num" id="stCheck">0</div><div class="stat-label">추가 확인</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Main Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="gangnam" onclick="switchTab('gangnam')">강남구 법정동별</button>
+      <button class="tab-btn" data-tab="yangjae" onclick="switchTab('yangjae')">서초구 양재동</button>
+      <button class="tab-btn" data-tab="manage" onclick="switchTab('manage')">+ 매물 등록 / 관리</button>
+    </div>
+
+    <!-- Listing View -->
+    <div id="listingView">
+      <div class="filter-card">
+        <div class="filter-header">
+          <span class="filter-title">필터 & 검색</span>
+          <button class="reset-link" onclick="resetFilters()">조건 초기화</button>
+        </div>
+
+        <div class="search-row">
+          <input id="searchInput" type="text" placeholder="동, 단지명, 특징, 메모 검색..." oninput="renderAll()" />
+          <button class="voice-btn" id="voiceBtn" onclick="startVoiceSearch()">🎤 음성</button>
+        </div>
+
+        <!-- Trade Type -->
+        <div class="filter-group">
+          <span class="filter-label">거래 유형</span>
+          <div class="chip-row" id="tradeChips">
+            <button class="chip active" data-val="전체" onclick="setFilter('trade','전체',this)">전체</button>
+            <button class="chip trade-sale" data-val="매매" onclick="setFilter('trade','매매',this)">매매</button>
+            <button class="chip trade-jeonse" data-val="전세" onclick="setFilter('trade','전세',this)">전세</button>
+            <button class="chip trade-wolse" data-val="월세" onclick="setFilter('trade','월세',this)">월세</button>
+          </div>
+        </div>
+
+        <!-- Gangnam Dong Filter -->
+        <div class="filter-group" id="dongFilterGroup">
+          <span class="filter-label">강남구 법정동</span>
+          <div class="chip-row" id="dongChips"></div>
+        </div>
+
+        <!-- Property Type -->
+        <div class="filter-group">
+          <span class="filter-label">주택 유형</span>
+          <div class="chip-row" id="typeChips">
+            <button class="chip active" data-val="전체" onclick="setFilter('type','전체',this)">전체</button>
+            <button class="chip" data-val="아파트" onclick="setFilter('type','아파트',this)">아파트</button>
+            <button class="chip" data-val="빌라" onclick="setFilter('type','빌라',this)">빌라</button>
+            <button class="chip" data-val="주거용 오피스텔" onclick="setFilter('type','주거용 오피스텔',this)">주거용 오피스텔</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Budget -->
+        <div class="filter-group">
+          <span class="filter-label" id="budgetLabel">최대 예산 (매매/전세 기준)</span>
+          <div class="budget-row">
+            <input id="budgetRange" type="range" min="10000" max="500000" step="5000" value="500000" oninput="onBudgetChange()" />
+            <span class="budget-val" id="budgetVal">제한 없음</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Step Morning Briefing Sections -->
+      <div id="briefingSections"></div>
+    </div>
+
+    <!-- Manage / Add View -->
+    <div id="manageView" class="hidden">
+      <div class="form-card">
+        <h3>새 매물 등록 (매매 · 전세 · 월세)</h3>
+        <form id="addForm" onsubmit="addListing(event)">
+          <div class="form-grid">
+            <div class="field">
+              <label>지역</label>
+              <select id="fDistrict" onchange="toggleFormDong()">
+                <option value="강남구">강남구</option>
+                <option value="서초구">서초구 양재동</option>
+              </select>
+            </div>
+            <div class="field" id="fDongWrap">
+              <label>법정동</label>
+              <select id="fDong">
+                <option value="역삼동">역삼동</option>
+                <option value="삼성동">삼성동</option>
+                <option value="대치동">대치동</option>
+                <option value="청담동">청담동</option>
+                <option value="논현동">논현동</option>
+                <option value="압구정동">압구정동</option>
+                <option value="개포동">개포동</option>
+                <option value="도곡동">도곡동</option>
+                <option value="신사동">신사동</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>거래 유형</label>
+              <select id="fTrade" onchange="toggleMonthlyField()">
+                <option value="매매">매매</option>
+                <option value="전세">전세</option>
+                <option value="월세">월세</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>주택 유형</label>
+              <select id="fType">
+                <option value="아파트">아파트</option>
+                <option value="빌라">빌라</option>
+                <option value="주거용 오피스텔">주거용 오피스텔</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>매물명 (단지/건물명)</label>
+              <input id="fName" required placeholder="예: 역삼 래미안그레이튼 2차" />
+            </div>
+            <div class="field">
+              <label id="fPriceLabel">호가 / 보증금 (만원)</label>
+              <input id="fPrice" type="number" required placeholder="예: 145000 (14억 5천)" />
+            </div>
+            <div class="field hidden" id="fMonthlyWrap">
+              <label>월세 (만원)</label>
+              <input id="fMonthly" type="number" placeholder="예: 230" />
+            </div>
+            <div class="field">
+              <label>전용면적 (㎡)</label>
+              <input id="fArea" type="number" step="0.1" required placeholder="예: 59.9" />
+            </div>
+            <div class="field">
+              <label>층</label>
+              <input id="fFloor" required placeholder="예: 8층 / 중층" />
+            </div>
+            <div class="field">
+              <label>입주 상태</label>
+              <select id="fMoveStatus">
+                <option value="공실(즉시입주)">공실 (즉시 입주 / 이번 주 확인 가능)</option>
+                <option value="퇴실확정">퇴실일 확정 (협의 가능)</option>
+                <option value="임차인거주">임차인 거주 (일정 조율 필요)</option>
+                <option value="불확실">입주 일정 불확실</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>전일 대비 변동</label>
+              <select id="fChange">
+                <option value="신규">신규</option>
+                <option value="가격 인하">가격 인하</option>
+                <option value="입주 조건 변경">입주 조건 변경</option>
+                <option value="변화 없음">변화 없음</option>
+                <option value="미확인">미확인</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>광고 상태 (중복/불일치)</label>
+              <select id="fConflict">
+                <option value="정상">정상 (일치)</option>
+                <option value="추가 확인">추가 확인 필요 (광고 조건 불일치)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>실거래 비교 날짜</label>
+              <input id="fRefDate" type="date" value="2026-12-20" />
+            </div>
+            <div class="field">
+              <label>실거래 비교 금액 (텍스트)</label>
+              <input id="fRefPrice" placeholder="예: 14억 9,000만 (11층)" />
+            </div>
+            <div class="field full">
+              <label>실거래 대비 차이점 (층/수리/임차)</label>
+              <input id="fDiff" placeholder="예: 저층이나 올수리 완료, 바로 입주 가능" />
+            </div>
+            <div class="field full">
+              <label>추천 이유</label>
+              <input id="fReason" required placeholder="예: 최근 실거래 대비 4,000만원 저렴 + 공실" />
+            </div>
+            <div class="field full">
+              <label>중개사에게 물어볼 질문 1개</label>
+              <input id="fQuestion" required placeholder="예: 이번 주 내부 확인 가능 시간과 최종 절충 가능 여부는?" />
+            </div>
+            <div class="field">
+              <label>중개사 연락처</label>
+              <input id="fPhone" placeholder="010-1234-5678" oninput="formatPhoneInput(this)" />
+            </div>
+            <div class="field">
+              <label>광고 원문 출처 / 링크</label>
+              <input id="fUrl" placeholder="https://new.land.naver.com/..." />
+            </div>
+            <div class="field full">
+              <button class="btn-primary" type="submit">매물 추가 저장</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="form-card">
+        <h3>형과 데이터 동기화 (CSV 백업 · 불러오기)</h3>
+        <div class="btn-row">
+          <button class="btn-sec" onclick="exportCSV()">📥 CSV 내보내기 (카톡 전송용)</button>
+          <button class="btn-sec" onclick="document.getElementById('csvFileInput').click()">📤 CSV 불러오기</button>
+          <button class="btn-sec" onclick="resetDemoData()" style="color:var(--danger)">↺ 샘플 초기화</button>
+        </div>
+        <input id="csvFileInput" type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
+        <p class="note-text">이 앱은 브라우저(localStorage)에 데이터를 저장합니다. 형과 매물을 맞출 때는 CSV 파일을 내보내 카카오톡으로 주고받은 뒤 불러오면 됩니다.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Detail Modal -->
+  <div class="modal-bg" id="detailModal" onclick="if(event.target===this) closeModal('detailModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">상세 광고 원문</h3>
+        <button class="close-btn" onclick="closeModal('detailModal')">닫기</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- PIN Setting Modal -->
+  <div class="modal-bg" id="pinModal" onclick="if(event.target===this) closeModal('pinModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🔒 잠금 PIN 설정</h3>
+        <button class="close-btn" onclick="closeModal('pinModal')">닫기</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">형과 공유할 때 외부 노출을 막기 위해 4자리 PIN을 설정할 수 있습니다. (비워두면 해제)</p>
+      <input id="newPinInput" type="text" inputmode="numeric" maxlength="4" placeholder="4자리 숫자 (예: 2592)" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; font-size:16px; margin-bottom:10px;" />
+      <div class="btn-row">
+        <button class="btn-primary" style="flex:1" onclick="savePin()">PIN 저장</button>
+        <button class="btn-sec" onclick="clearPin()">잠금 해제</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'gangnam_yangjae_morning_v2';
+    const PIN_KEY = 'gangnam_yangjae_pin_v2';
+    const GANGNAM_DONGS = ['전체', '역삼동', '삼성동', '대치동', '청담동', '논현동', '압구정동', '개포동', '도곡동', '신사동'];
+
+    const SAMPLE_DATA = [
+      {
+        id: 'm1', district: '강남구', dong: '역삼동', name: '역삼 래미안그레이튼 2차', trade: '매매', type: '아파트',
+        price: 179000, monthly: 0, area: 59.9, floor: '9층', moveStatus: '공실(즉시입주)', viewableThisWeek: true,
+        refDate: '2026-12-18', refPrice: '18억 5,000만 (11층)', diff: '동일 타입 대비 6,000만원 낮음, 부분 수리 상태',
+        reason: '최근 실거래 대비 가격 경쟁력이 뚜렷하고 공실이라 이번 주 바로 계약·입주 가능',
+        question: '오늘 오후 2~4시 내부 확인 가능할까요? 잔금 일정 조정 폭도 궁금합니다.',
+        change: '가격 인하', conflict: false, conflictNote: '', phone: '010-2592-1364',
+        sources: [
+          { platform: '네이버페이 부동산', text: '급매 17.9억, 공실 즉시입주 가능', date: '2027-01-01', url: 'https://new.land.naver.com/' },
+          { platform: '중개사 공개광고', text: '동일 호수 17억 9천, 주인직접 열쇠보유', date: '2027-01-01', url: 'https://www.zigbang.com/' }
+        ]
+      },
+      {
+        id: 'm2', district: '강남구', dong: '대치동', name: '대치 삼성래미안', trade: '전세', type: '아파트',
+        price: 89000, monthly: 0, area: 59.8, floor: '7층', moveStatus: '공실(즉시입주)', viewableThisWeek: true,
+        refDate: '2026-12-22', refPrice: '전세 9억 4,000만 (6층)', diff: '인근 유사 전세 대비 5,000만원 저렴, 도배·장판 신규',
+        reason: '학군지 수요가 빠른 면적이며 공실 상태로 전세자금대출 협조 가능 확인 필요',
+        question: '전세자금대출 및 보증보험 가입 가능 여부와 이번 주 방문 시간 부탁드립니다.',
+        change: '신규', conflict: false, conflictNote: '', phone: '010-3344-5566',
+        sources: [
+          { platform: '직방', text: '전세 8.9억 공실, 올도배 완료', date: '2027-01-01', url: 'https://www.zigbang.com/' }
+        ]
+      },
+      {
+        id: 'm3', district: '강남구', dong: '논현동', name: '논현 아크로힐스 인근 신축급 빌라', trade: '월세', type: '빌라',
+        price: 5000, monthly: 195, area: 42.5, floor: '3층', moveStatus: '퇴실확정', viewableThisWeek: true,
+        refDate: '2026-12-19', refPrice: '5,000 / 215만 (4층)', diff: '3층 남향, 1월 10일 퇴실 확정으로 입주 빠름',
+        reason: '주변 월세 시세 대비 월 20만원 저렴하고 퇴실일 확정으로 회전 빠를 후보',
+        question: '퇴실 전 미리 내부 볼 수 있는 시간과 관리비 포함 내역 확인 부탁드립니다.',
+        change: '입주 조건 변경', conflict: false, conflictNote: '', phone: '010-7788-9900',
+        sources: [
+          { platform: '당근부동산', text: '보증금 5천/월세 195, 1/10 퇴실확정', date: '2027-01-01', url: 'https://www.daangn.com/kr/realty/' },
+          { platform: '다방', text: '논현동 투룸 5000/195 주차가능', date: '2026-12-31', url: 'https://www.dabangapp.com/' }
+        ]
+      },
+      {
+        id: 'm4', district: '강남구', dong: '삼성동', name: '삼성동 아이파크타워 오피스텔', trade: '매매', type: '주거용 오피스텔',
+        price: 74000, monthly: 0, area: 39.2, floor: '14층', moveStatus: '임차인거주', viewableThisWeek: false,
+        refDate: '2026-12-15', refPrice: '7억 6,000만 (12층)', diff: '고층 시티뷰, 다만 광고마다 공실/임차인 정보 상이',
+        reason: '가격은 괜찮으나 입주 상태가 광고별로 달라 추가 확인 후 추천 순위 조정 필요',
+        question: '현재 공실인지 임차인 거주 중인지, 실제 입주 가능일이 언제인지 확인 부탁드립니다.',
+        change: '미확인', conflict: true, conflictNote: '네이버 광고는 공실, 직방 광고는 임차인 거주(만기 미정)로 표기됨', phone: '010-5511-2233',
+        sources: [
+          { platform: '네이버페이 부동산', text: '7.4억 공실 즉시입주', date: '2027-01-01', url: 'https://new.land.naver.com/' },
+          { platform: '직방', text: '7.4억 세입자 거주중(만기 협의)', date: '2026-12-30', url: 'https://www.zigbang.com/' }
+        ]
+      },
+      {
+        id: 'm5', district: '서초구', dong: '양재동', name: '양재 우성아파트', trade: '매매', type: '아파트',
+        price: 158000, monthly: 0, area: 84.5, floor: '6층', moveStatus: '공실(즉시입주)', viewableThisWeek: true,
+        refDate: '2026-12-21', refPrice: '16억 3,000만 (8층)', diff: '6층 남동향, 샷시 교체 완료',
+        reason: '양재동 별도 추적 핵심 후보. 실거래 대비 5,000만원 낮고 이번 주 바로 확인 가능',
+        question: '이번 주 평일 중 집 볼 수 있는 시간과 매도인 잔금 희망일 알려주세요.',
+        change: '가격 인하', conflict: false, conflictNote: '', phone: '010-6622-8844',
+        sources: [
+          { platform: '네이버페이 부동산', text: '양재 우성 84㎡ 급매 15.8억 공실', date: '2027-01-01', url: 'https://new.land.naver.com/' }
+        ]
+      },
+      {
+        id: 'm6', district: '서초구', dong: '양재동', name: '양재역 인근 주거용 오피스텔', trade: '월세', type: '주거용 오피스텔',
+        price: 3000, monthly: 145, area: 28.4, floor: '10층', moveStatus: '공실(즉시입주)', viewableThisWeek: true,
+        refDate: '2026-12-26', refPrice: '3,000 / 155만 (9층)', diff: '역세권 도보 4분, 풀옵션 즉시입주',
+        reason: '양재역 직장인 수요가 꾸준하며 공실 상태라 빠른 계약 기대',
+        question: '바로 계약 시 입주일과 옵션 상태(에어컨·세탁기) 문제없는지 확인 부탁드립니다.',
+        change: '변화 없음', conflict: false, conflictNote: '', phone: '010-9911-4477',
+        sources: [
+          { platform: '다방', text: '양재역 4분 3000/145 즉시입주', date: '2027-01-01', url: 'https://www.dabangapp.com/' }
+        ]
+      }
+    ];
+
+    let state = {
+      tab: 'gangnam',
+      trade: '전체',
+      dong: '전체',
+      type: '전체',
+      maxBudget: 500000,
+      listings: []
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state.listings = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SAMPLE_DATA));
+      } catch (e) {
+        state.listings = JSON.parse(JSON.stringify(SAMPLE_DATA));
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.listings));
+    }
+
+    function formatKoreanMoney(manwon) {
+      if (!manwon || manwon <= 0) return '0';
+      const eok = Math.floor(manwon / 10000);
+      const rest = manwon % 10000;
+      if (eok > 0 && rest > 0) return `${eok}억 ${rest.toLocaleString()}만`;
+      if (eok > 0) return `${eok}억`;
+      return `${rest.toLocaleString()}만`;
+    }
+
+    function formatPriceDisplay(item) {
+      if (item.trade === '월세') {
+        return `월세 ${formatKoreanMoney(item.price)} / ${Number(item.monthly || 0).toLocaleString()}만`;
+      }
+      if (item.trade === '전세') {
+        return `전세 ${formatKoreanMoney(item.price)}`;
+      }
+      return `매매 ${formatKoreanMoney(item.price)}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function initDongChips() {
+      const wrap = document.getElementById('dongChips');
+      wrap.innerHTML = GANGNAM_DONGS.map(d =>
+        `<button class="chip ${state.dong === d ? 'active' : ''}" data-val="${d}" onclick="setFilter('dong','${d}',this)">${d}</button>`
+      ).join('');
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('listingView').classList.toggle('hidden', tab === 'manage');
+      document.getElementById('manageView').classList.toggle('hidden', tab !== 'manage');
+      document.getElementById('dongFilterGroup').classList.toggle('hidden', tab === 'yangjae');
+      if (tab !== 'manage') renderAll();
+    }
+
+    function setFilter(key, val, btn) {
+      state[key] = val;
+      btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      if (key === 'trade') updateBudgetSliderForTrade();
+      renderAll();
+    }
+
+    function updateBudgetSliderForTrade() {
+      const r = document.getElementById('budgetRange');
+      const lbl = document.getElementById('budgetLabel');
+      if (state.trade === '월세') {
+        lbl.textContent = '최대 월세 (만원 기준)';
+        r.min = 50; r.max = 1000; r.step = 10; r.value = 1000;
+        state.maxBudget = 1000;
+      } else if (state.trade === '전세') {
+        lbl.textContent = '최대 전세 보증금';
+        r.min = 10000; r.max = 300000; r.step = 5000; r.value = 300000;
+        state.maxBudget = 300000;
+      } else {
+        lbl.textContent = '최대 예산 (매매/전세 기준)';
+        r.min = 10000; r.max = 500000; r.step = 5000; r.value = 500000;
+        state.maxBudget = 500000;
+      }
+      onBudgetChange(false);
+    }
+
+    function onBudgetChange(rerender = true) {
+      const r = document.getElementById('budgetRange');
+      const val = Number(r.value);
+      state.maxBudget = val;
+      const maxVal = Number(r.max);
+      const out = document.getElementById('budgetVal');
+      if (val >= maxVal) out.textContent = '제한 없음';
+      else if (state.trade === '월세') out.textContent = `~ ${val.toLocaleString()}만/월`;
+      else out.textContent = `~ ${formatKoreanMoney(val)}`;
+      if (rerender) renderAll();
+    }
+
+    function resetFilters() {
+      state.trade = '전체'; state.dong = '전체'; state.type = '전체';
+      document.getElementById('searchInput').value = '';
+      document.querySelectorAll('#tradeChips .chip').forEach(c => c.classList.toggle('active', c.dataset.val === '전체'));
+      document.querySelectorAll('#typeChips .chip').forEach(c => c.classList.toggle('active', c.dataset.val === '전체'));
+      initDongChips();
+      updateBudgetSliderForTrade();
+      renderAll();
+    }
+
+    function getFiltered() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const maxSlider = Number(document.getElementById('budgetRange').max);
+      return state.listings.filter(item => {
+        if (state.tab === 'gangnam' && item.district !== '강남구') return false;
+        if (state.tab === 'yangjae' && !(item.district === '서초구' && item.dong === '양재동')) return false;
+        if (state.tab === 'gangnam' && state.dong !== '전체' && item.dong !== state.dong) return false;
+        if (state.trade !== '전체' && item.trade !== state.trade) return false;
+        if (state.type !== '전체' && item.type !== state.type) return false;
+        if (state.maxBudget < maxSlider) {
+          if (state.trade === '월세') {
+            if ((item.monthly || 0) > state.maxBudget) return false;
+          } else {
+            if (item.trade === '월세') {
+              if ((item.price || 0) > state.maxBudget) return false;
+            } else if ((item.price || 0) > state.maxBudget) return false;
+          }
+        }
+        if (q) {
+          const hay = `${item.dong} ${item.name} ${item.trade} ${item.type} ${item.reason} ${item.diff}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function scoreItem(item) {
+      let s = 0;
+      if (item.change === '가격 인하') s += 30;
+      if (item.change === '신규') s += 15;
+      if (item.moveStatus === '공실(즉시입주)') s += 35;
+      else if (item.moveStatus === '퇴실확정') s += 20;
+      if (item.viewableThisWeek) s += 15;
+      if (item.conflict) s -= 100;
+      return s;
+    }
+
+    function changeBadge(change) {
+      if (change === '신규') return '<span class="badge b-new">신규</span>';
+      if (change === '가격 인하') return '<span class="badge b-down">가격 인하</span>';
+      if (change === '입주 조건 변경') return '<span class="badge b-move">입주 조건 변경</span>';
+      if (change === '변화 없음') return '<span class="badge b-same">변화 없음</span>';
+      return '<span class="badge b-unknown">미확인</span>';
+    }
+
+    function tradeBadge(trade) {
+      if (trade === '전세') return '<span class="badge b-jeonse">전세</span>';
+      if (trade === '월세') return '<span class="badge b-wolse">월세</span>';
+      return '<span class="badge b-sale">매매</span>';
+    }
+
+    function cardHTML(item, cls) {
+      const dupCount = (item.sources || []).length;
+      return `
+        <div class="card ${cls}">
+          <div class="badge-row">
+            ${tradeBadge(item.trade)}
+            ${changeBadge(item.change)}
+            ${item.conflict ? '<span class="badge b-conflict">⚠ 조건 불일치(추가확인)</span>' : ''}
+            ${dupCount > 1 ? `<span class="badge b-dup">중복광고 ${dupCount}건 통합</span>` : ''}
+          </div>
+          <div class="card-title-row">
+            <div>
+              <h3 class="card-title">${item.dong} · ${item.name}</h3>
+              <div class="card-meta">${item.type} · 전용 ${item.area}㎡ · ${item.floor} · ${item.moveStatus}</div>
+            </div>
+            <div class="card-price">${formatPriceDisplay(item)}</div>
+          </div>
+          <div class="info-grid">
+            <div class="info-row"><span class="info-k">실거래 비교</span><span class="info-v">${item.refPrice || '미확인'} (${item.refDate || '-'})</span></div>
+            <div class="info-row"><span class="info-k">차이·상태</span><span class="info-v">${item.diff || '-'}</span></div>
+            <div class="info-row"><span class="info-k">추천 이유</span><span class="info-v">${item.reason}</span></div>
+          </div>
+          <div class="question-box">
+            <span><strong>질문:</strong> ${item.question}</span>
+            <button class="q-copy-btn" onclick="copyText('${escapeQuotes(item.question)}','질문을 복사했습니다.')">복사</button>
+          </div>
+          <div class="card-actions">
+            ${item.phone ? `<a class="cbtn call" href="tel:${item.phone}">📞 ${item.phone}</a>` : ''}
+            <button class="cbtn detail" onclick="openDetail('${item.id}')">광고 원문 · 비교</button>
+            <button class="cbtn del" onclick="deleteListing('${item.id}')">삭제</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeQuotes(str) {
+      return String(str || '').replace(/'/g, "\'").replace(/
+/g, ' ');
+    }
+
+    function renderAll() {
+      const list = getFiltered();
+      document.getElementById('stTotal').textContent = list.length;
+      document.getElementById('stNew').textContent = list.filter(x => x.change === '신규').length;
+      document.getElementById('stDown').textContent = list.filter(x => x.change === '가격 인하').length;
+      document.getElementById('stCheck').textContent = list.filter(x => x.conflict).length;
+
+      const checks = list.filter(x => x.conflict);
+      const valid = list.filter(x => !x.conflict).sort((a, b) => scoreItem(b) - scoreItem(a));
+
+      const priority = valid.slice(0, 2);
+      const priorityIds = new Set(priority.map(x => x.id));
+      const valueList = valid.filter(x => !priorityIds.has(x.id) && (x.change === '가격 인하' || (x.diff || '').includes('저렴') || (x.diff || '').includes('낮음')));
+      const valueIds = new Set(valueList.map(x => x.id));
+      const fastList = valid.filter(x => !priorityIds.has(x.id) && !valueIds.has(x.id));
+
+      const container = document.getElementById('briefingSections');
+      container.innerHTML = [
+        renderSection('🔥 오늘 먼저 전화할 1~2건', priority, 'priority', '조건에 맞는 즉시 통화 추천 매물이 없습니다.'),
+        renderSection('📊 가격 근거가 좋은 후보', valueList, 'value', '실거래 대비 가격 경쟁력 추가 후보가 없습니다.'),
+        renderSection('⚡ 빠른 입주 · 나머지 후보', fastList, 'fast', '조건에 맞는 빠른 입주 후보가 없습니다.'),
+        renderSection('⚠ 추가 확인 필요 (광고 조건 불일치)', checks, 'check', '조건 불일치로 분류된 매물이 없습니다.')
+      ].join('');
+    }
+
+    function renderSection(title, items, cls, emptyMsg) {
+      return `
+        <section class="section-block">
+          <div class="section-head">
+            <h2>${title} <span class="sec-count">${items.length}</span></h2>
+          </div>
+          ${items.length ? `<div class="card-list">${items.map(i => cardHTML(i, cls)).join('')}</div>` : `<div class="empty-box">${emptyMsg}</div>`}
+        </section>
+      `;
+    }
+
+    function openDetail(id) {
+      const item = state.listings.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('modalTitle').textContent = `${item.dong} · ${item.name}`;
+      const sourcesHTML = (item.sources || []).map(s => `
+        <div class="source-item">
+          <div><strong>${s.platform}</strong> · 확인일: ${s.date || '2027-01-01'}</div>
+          <div style="margin:4px 0; color:#334155;">${s.text}</div>
+          ${s.url ? `<a href="${s.url}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">광고 링크 열기 ↗</a>` : ''}
+        </div>
+      `).join('') || '<div class="source-item">등록된 광고 원문이 없습니다.</div>';
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="info-grid" style="margin-top:0; margin-bottom:12px;">
+          <div class="info-row"><span class="info-k">거래/유형</span><span class="info-v">${item.trade} · ${item.type} · ${formatPriceDisplay(item)}</span></div>
+          <div class="info-row"><span class="info-k">면적/층</span><span class="info-v">전용 ${item.area}㎡ · ${item.floor}</span></div>
+          <div class="info-row"><span class="info-k">실거래 비교</span><span class="info-v">${item.refPrice} (${item.refDate})</span></div>
+          <div class="info-row"><span class="info-k">입주 상태</span><span class="info-v">${item.moveStatus}</span></div>
+          ${item.conflictNote ? `<div class="info-row"><span class="info-k" style="color:var(--danger)">불일치 내용</span><span class="info-v" style="color:var(--danger)">${item.conflictNote}</span></div>` : ''}
+        </div>
+        <h4 style="margin:10px 0 6px; font-size:13px;">통합 광고 원문 목록</h4>
+        ${sourcesHTML}
+      `;
+      document.getElementById('detailModal').classList.add('active');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    function toggleFormDong() {
+      const dist = document.getElementById('fDistrict').value;
+      document.getElementById('fDongWrap').classList.toggle('hidden', dist === '서초구');
+    }
+
+    function toggleMonthlyField() {
+      const trade = document.getElementById('fTrade').value;
+      document.getElementById('fMonthlyWrap').classList.toggle('hidden', trade !== '월세');
+      document.getElementById('fPriceLabel').textContent = trade === '월세' ? '보증금 (만원)' : '호가 / 전세금 (만원)';
+    }
+
+    function formatPhoneInput(el) {
+      let v = el.value.replace(/[^0-9]/g, '').slice(0, 11);
+      if (v.length === 11) el.value = v.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+      else if (v.length === 10) el.value = v.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+      else el.value = v;
+    }
+
+    function addListing(e) {
+      e.preventDefault();
+      const district = document.getElementById('fDistrict').value;
+      const dong = district === '서초구' ? '양재동' : document.getElementById('fDong').value;
+      const moveStatus = document.getElementById('fMoveStatus').value;
+      const url = document.getElementById('fUrl').value.trim();
+      const newItem = {
+        id: 'u_' + Date.now(),
+        district, dong,
+        trade: document.getElementById('fTrade').value,
+        type: document.getElementById('fType').value,
+        name: document.getElementById('fName').value.trim(),
+        price: Number(document.getElementById('fPrice').value || 0),
+        monthly: Number(document.getElementById('fMonthly').value || 0),
+        area: Number(document.getElementById('fArea').value || 0),
+        floor: document.getElementById('fFloor').value.trim(),
+        moveStatus,
+        viewableThisWeek: moveStatus === '공실(즉시입주)' || moveStatus === '퇴실확정',
+        change: document.getElementById('fChange').value,
+        conflict: document.getElementById('fConflict').value === '추가 확인',
+        conflictNote: document.getElementById('fConflict').value === '추가 확인' ? '직접 등록: 광고 조건 확인 필요' : '',
+        refDate: document.getElementById('fRefDate').value,
+        refPrice: document.getElementById('fRefPrice').value.trim(),
+        diff: document.getElementById('fDiff').value.trim(),
+        reason: document.getElementById('fReason').value.trim(),
+        question: document.getElementById('fQuestion').value.trim(),
+        phone: document.getElementById('fPhone').value.trim(),
+        sources: url ? [{ platform: '직접 등록 광고', text: '사용자 등록 링크', date: '2027-01-01', url }] : []
+      };
+      state.listings.unshift(newItem);
+      saveData();
+      e.target.reset();
+      toggleFormDong(); toggleMonthlyField();
+      showToast('매물이 저장되었습니다.');
+      switchTab(district === '서초구' ? 'yangjae' : 'gangnam');
+    }
+
+    function deleteListing(id) {
+      if (!confirm('이 매물을 삭제할까요?')) return;
+      state.listings = state.listings.filter(x => x.id !== id);
+      saveData();
+      renderAll();
+      showToast('삭제되었습니다.');
+    }
+
+    function copyText(text, msg) {
+      navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        showToast(msg);
+      });
+    }
+
+    function copyKakaoBriefing() {
+      const valid = getFiltered().filter(x => !x.conflict).sort((a, b) => scoreItem(b) - scoreItem(a)).slice(0, 2);
+      if (!valid.length) {
+        showToast('복사할 추천 매물이 없습니다.');
+        return;
+      }
+      const header = `[강남·양재 아침 브리핑] ${new Date().toLocaleDateString('ko-KR')}
+오늘 먼저 전화할 추천 매물:
+`;
+      const body = valid.map((item, idx) =>
+        `
+${idx + 1}. ${item.dong} ${item.name} (${item.trade})
+- 금액: ${formatPriceDisplay(item)} / 전용 ${item.area}㎡ / ${item.floor}
+- 상태: ${item.moveStatus} / ${item.change}
+- 질문: ${item.question}${item.phone ? `
+- 연락처: ${item.phone}` : ''}`
+      ).join('
+');
+      copyText(header + body, '카톡 브리핑이 복사되었습니다!');
+    }
+
+    function startVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) { showToast('이 브라우저는 음성 검색을 지원하지 않습니다.'); return; }
+      const rec = new SpeechRecognition();
+      rec.lang = 'ko-KR';
+      const btn = document.getElementById('voiceBtn');
+      btn.classList.add('listening'); btn.textContent = '듣는 중...';
+      rec.onresult = (e) => {
+        document.getElementById('searchInput').value = e.results[0][0].transcript;
+        renderAll();
+      };
+      rec.onend = () => { btn.classList.remove('listening'); btn.textContent = '🎤 음성'; };
+      rec.onerror = () => { btn.classList.remove('listening'); btn.textContent = '🎤 음성'; showToast('음성을 인식하지 못했습니다.'); };
+      rec.start();
+    }
+
+    function exportCSV() {
+      const headers = ['id','district','dong','name','trade','type','price','monthly','area','floor','moveStatus','change','conflict','refDate','refPrice','diff','reason','question','phone'];
+      const rows = state.listings.map(item => headers.map(h => `"${String(item[h] ?? '').replace(/"/g, '""')}"`).join(','));
+      const csv = '﻿' + headers.join(',') + '
+' + rows.join('
+');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'gangnam_yangjae_briefing.csv';
+      a.click();
+      showToast('CSV 파일을 내보냈습니다.');
+    }
+
+    function importCSV(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = ev.target.result.replace(/^﻿/, '').split(/
+?
+/).filter(Boolean);
+        if (lines.length < 2) return;
+        const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, ''));
+        const imported = lines.slice(1).map(line => {
+          const vals = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
+          const obj = {};
+          headers.forEach((h, i) => obj[h] = (vals[i] || '').replace(/^"|"$/g, '').replace(/""/g, '"'));
+          obj.price = Number(obj.price || 0);
+          obj.monthly = Number(obj.monthly || 0);
+          obj.area = Number(obj.area || 0);
+          obj.conflict = obj.conflict === 'true';
+          obj.viewableThisWeek = obj.moveStatus === '공실(즉시입주)' || obj.moveStatus === '퇴실확정';
+          obj.sources = [];
+          return obj;
+        });
+        state.listings = imported;
+        saveData();
+        renderAll();
+        showToast(`${imported.length}건을 불러왔습니다.`);
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function resetDemoData() {
+      if (!confirm('샘플 데이터로 초기화할까요?')) return;
+      state.listings = JSON.parse(JSON.stringify(SAMPLE_DATA));
+      saveData();
+      renderAll();
+      showToast('초기화 완료');
+    }
+
+    /* PIN Lock */
+    function openPinModal() {
+      document.getElementById('newPinInput').value = localStorage.getItem(PIN_KEY) || '';
+      document.getElementById('pinModal').classList.add('active');
+    }
+    function savePin() {
+      const pin = document.getElementById('newPinInput').value.trim();
+      if (pin && !/^\d{4}$/.test(pin)) { showToast('숫자 4자리를 입력하세요.'); return; }
+      if (pin) localStorage.setItem(PIN_KEY, pin);
+      else localStorage.removeItem(PIN_KEY);
+      closeModal('pinModal');
+      showToast(pin ? 'PIN 잠금이 설정되었습니다.' : '잠금이 해제되었습니다.');
+    }
+    function clearPin() {
+      localStorage.removeItem(PIN_KEY);
+      closeModal('pinModal');
+      showToast('잠금이 해제되었습니다.');
+    }
+    function verifyPin() {
+      const saved = localStorage.getItem(PIN_KEY);
+      const val = document.getElementById('pinCheckInput').value;
+      if (val === saved) {
+        document.getElementById('pinOverlay').classList.remove('active');
+        document.getElementById('pinErr').textContent = '';
+      } else {
+        document.getElementById('pinErr').textContent = 'PIN 번호가 일치하지 않습니다.';
+      }
+    }
+
+    // Boot
+    (function init() {
+      if (localStorage.getItem(PIN_KEY)) {
+        document.getElementById('pinOverlay').classList.add('active');
+      }
+      loadData();
+      initDongChips();
+      updateBudgetSliderForTrade();
+      renderAll();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
